@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subscription Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Money Drawn — calm, plain-spoken, a friend going through your bank app with you
+   IDEA: a till receipt that prints your subscriptions, with the ones you cancel struck through
+   PICTURE: the receipt, large, live: year total, ten-year total, what you win back
+   COLOUR and TYPE: house cream, ink, green for money kept, coral for money leaking; Inter 600–900
+   LAYOUT: list of what you pay on the left, the receipt on the right; stacks on a phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#F5F1E8,#14181F);--card:light-dark(#FFFFFF,#1E242E);--ink:light-dark(#1F2633,#EEF0F3);
+--mut:light-dark(#6B7280,#9AA3AF);--line:light-dark(rgba(0,0,0,.10),rgba(255,255,255,.12));
+--green:light-dark(#0B8A5F,#34D399);--greenBg:light-dark(#DDF3E9,#123B2D);--coral:light-dark(#D33A51,#FB7185);--coralBg:light-dark(#FBE1E5,#3F1C24);
+--gold:light-dark(#A8710F,#E8C27A);--goldBg:light-dark(#F7EBD3,#3A2E15);--paper:light-dark(#FFFDF8,#232A35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:22px}
+.brand{font-weight:800;font-size:14px}.brand b{color:var(--green)}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:6px 0 8px;text-wrap:balance;font-weight:900;letter-spacing:-.02em}
+.lede{color:var(--mut);max-width:62ch;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 108px 112px;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-of-type{border-bottom:0}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 12px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.price{position:relative}.price span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mut)}.price input{padding-left:24px;text-align:right}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;min-width:44px}
+.chip[aria-pressed=true].keep{background:var(--greenBg);border-color:var(--green);color:var(--green)}
+.chip[aria-pressed=true].cancel{background:var(--coralBg);border-color:var(--coral);color:var(--coral)}
+.chip[aria-pressed=true].rotate{background:var(--goldBg);border-color:var(--gold);color:var(--gold)}
+.del{margin-left:auto;background:none;border:0;color:var(--mut);font:500 14px Inter;cursor:pointer;height:36px;padding:0 6px}
+.yr{font-size:13px;color:var(--mut);white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font:700 15px Inter;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.presets button{height:36px;border-radius:999px;border:1px dashed var(--line);background:none;color:var(--mut);font:500 14px Inter;padding:0 12px;cursor:pointer}
+.empty{color:var(--mut);padding:18px 0;text-align:center}
+/* receipt */
+.receipt{position:sticky;top:20px;background:var(--paper);border-radius:6px 6px 0 0;padding:26px 24px 34px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35);
+ -webkit-mask:radial-gradient(10px at 50% 100%,#0000 98%,#000) 50% 100%/20px 100% repeat-x;mask:radial-gradient(10px at 50% 100%,#0000 98%,#000) 50% 100%/20px 100% repeat-x}
+.rhead{text-align:center;font-weight:800;font-size:13px;color:var(--mut);border-bottom:2px dashed var(--line);padding-bottom:12px;margin-bottom:10px}
+.ritem{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:4px 0}
+.ritem .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ritem .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ritem.cut{color:var(--mut)}.ritem.cut .n,.ritem.cut .v{text-decoration:line-through;text-decoration-color:var(--coral);text-decoration-thickness:2px}
+.ritem.rot .v{color:var(--gold)}
+.tot{border-top:2px dashed var(--line);margin-top:10px;padding-top:12px}
+.big{font-size:clamp(40px,7vw,64px);font-weight:900;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lbl{font-size:14px;color:var(--mut);margin:4px 0 14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mid{font-size:clamp(22px,3.2vw,28px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.win{margin-top:16px;background:var(--greenBg);color:var(--green);border-radius:12px;padding:14px 16px}
+.win .mid{color:var(--green)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:8px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.step b{display:block;font-size:17px;margin-bottom:4px}
+.step label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.step input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--green)}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.foot{font-size:13px;color:var(--mut);margin-top:22px;max-width:80ch}
+.foot a{color:inherit}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.receipt{position:static;order:-1}}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) 96px}.row select{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.ritem{animation:print .25s ease-out both}@keyframes print{from{opacity:0;transform:translateY(-4px)}}}
+</style></head><body>
+<main class="band">
+<header><div><div class="brand">MONEY <b>DRAWN</b></div>
+<h1>Your ten-minute subscription audit</h1>
+<p class="lede">List every payment that repeats. Mark each one keep, cancel or rotate, and see what it costs you over a year, and over ten.</p></div></header>
+
+<div class="grid">
+<section class="panel" aria-label="Your subscriptions">
+<div id="list"></div>
+<div class="presets" id="presets" aria-label="Quick add"></div>
+<div class="tools"><button class="btn" id="add">Add a subscription</button><button class="btn ghost" id="undo" hidden>Undo remove</button><button class="btn ghost" id="sample">Load an example</button><button class="btn ghost" id="clear">Clear all</button></div>
+</section>
+
+<aside class="receipt" aria-live="polite">
+<div class="rhead">YOUR SUBSCRIPTIONS · RECEIPT</div>
+<div id="items"></div>
+<div class="tot">
+<div class="big" id="yearTot">£0</div><div class="lbl">a year on what you're keeping</div>
+<div class="pair"><div><div class="mid" id="monthTot">£0</div><div class="lbl">a month</div></div><div><div class="mid" id="tenTot">£0</div><div class="lbl">over ten years</div></div></div>
+<div class="win"><div class="mid" id="winYr">£0 a year</div><div id="winTen">Mark something to cancel or rotate to see what you win back.</div></div>
+</div>
+</aside>
+</div>
+
+<section style="margin-top:44px"><h2>The four steps from the video</h2>
+<div class="steps" id="steps"></div></section>
+
+<p class="foot">Rotate means keeping one service at a time instead of stacking them; here it's counted as paying for about half the year. Ten-year figures are simply today's price times ten, with no price rises added, so the real cost is likely higher. For context, UK government research estimates the average unwanted subscription costs about £14 a month (Department for Business and Trade, 2025). Everything you type stays in your own browser. Illustrative, not financial advice.</p>
+</main>
+<script>
+{
+const PRESETS=[["Streaming TV",10.99],["Music",11.99],["Cloud storage",2.99],["Gym or fitness app",29.99],["News site",7.99],["Phone storage",0.99],["Antivirus",4.99],["Food box",34.99]];
+const SAMPLE=[{n:"Streaming service",p:10.99,f:"m",d:"keep"},{n:"Second streaming service",p:7.99,f:"m",d:"rotate"},{n:"Music",p:11.99,f:"m",d:"keep"},{n:"Cloud storage",p:2.99,f:"m",d:"keep"},{n:"Fitness app",p:9.99,f:"m",d:"cancel"},{n:"News site",p:7.99,f:"m",d:"cancel"},{n:"Antivirus",p:39.99,f:"y",d:"cancel"}];
+const STEPS=[["Step one","Scroll back three months in your banking app and write down every payment that repeats. Then check the subscriptions page in your phone's settings."],["Step two","For each one, ask: have I used this in the last thirty days? If not, cancel it today."],["Step three","For the ones you keep, look for a cheaper plan: a version with adverts, a lower tier, or a family plan you can share."],["Step four","Every new free trial gets a reminder two days before it ends. Ten seconds, and it beats the trap."]];
+const F={w:52,m:12,q:4,y:1};const FN={w:"a week",m:"a month",q:"a quarter",y:"a year"};
+let subs=[],done=[false,false,false,false],last=null,uid=1;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const gbp=v=>"£"+(v>=1000?Math.round(v).toLocaleString("en-GB"):v.toLocaleString("en-GB",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2}));
+const yearly=s=>(+s.p||0)*F[s.f];
+function save(){try{localStorage.setItem("md-audit",JSON.stringify({subs,done}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem("md-audit")||"null");if(d&&Array.isArray(d.subs)){subs=d.subs.map(s=>({...s,id:uid++}));if(Array.isArray(d.done))done=d.done;return true}}catch(e){}return false}
+function renderList(){
+ $("list").innerHTML=subs.length?subs.map(s=>`<div class="row" data-id="${s.id}">
+ <input aria-label="Name" data-k="n" value="${esc(s.n)}" placeholder="What is it?">
+ <div class="price"><span>£</span><input aria-label="Price" data-k="p" inputmode="decimal" value="${esc(s.p)}"></div>
+ <select aria-label="How often" data-k="f">${Object.keys(F).map(k=>`<option value="${k}"${s.f===k?" selected":""}>${FN[k]}</option>`).join("")}</select>
+ <div class="acts">${["keep","cancel","rotate"].map(d=>`<button class="chip ${d}" data-d="${d}" aria-pressed="${s.d===d}">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}
+ <span class="yr">${gbp(yearly(s))} a year</span><button class="del" data-del aria-label="Remove ${esc(s.n||"subscription")}">Remove</button></div></div>`).join("")
+ :`<p class="empty">Nothing listed yet. Add your first one below, or tap a quick add.</p>`;
+}
+function renderReceipt(){
+ let keep=0,win=0;
+ $("items").innerHTML=subs.map(s=>{const y=yearly(s);let cls="",v=gbp(y);
+  if(s.d==="cancel"){cls="cut";win+=y}else if(s.d==="rotate"){cls="rot";keep+=y/2;win+=y/2;v="½ yr · "+gbp(y/2)}else keep+=y;
+  return `<div class="ritem ${cls}"><span class="n">${esc(s.n||"Unnamed")}</span><span class="v">${v}</span></div>`}).join("")||`<div class="ritem"><span class="n" style="color:var(--mut)">Your list prints here</span><span class="v"></span></div>`;
+ $("yearTot").textContent=gbp(keep);$("monthTot").textContent=gbp(keep/12);$("tenTot").textContent=gbp(keep*10);
+ $("winYr").textContent=gbp(win)+" a year";
+ $("winTen").textContent=win>0?`That's ${gbp(win*10)} over ten years, back in your pocket.`:"Mark something to cancel or rotate to see what you win back.";
+}
+function renderSteps(){$("steps").innerHTML=STEPS.map((s,i)=>`<div class="step"><label><input type="checkbox" data-step="${i}"${done[i]?" checked":""}><span><b>${s[0]}</b>${s[1]}</span></label></div>`).join("")}
+function renderPresets(){$("presets").innerHTML=PRESETS.map((p,i)=>`<button data-pre="${i}">+ ${p[0]}</button>`).join("")}
+function all(){renderList();renderReceipt();save()}
+function add(n="",p="",f="m"){subs.push({id:uid++,n,p,f,d:"keep"});all();const r=$("list").lastElementChild;r&&r.querySelector("input")?.focus()}
+$("add").onclick=()=>add();
+$("sample").onclick=()=>{subs=SAMPLE.map(s=>({...s,id:uid++}));all()};
+$("clear").onclick=()=>{last={all:subs};subs=[];$("undo").hidden=false;all()};
+$("undo").onclick=()=>{if(last){if(last.all)subs=last.all;else subs.splice(last.i,0,last.s);last=null;$("undo").hidden=true;all()}};
+$("presets").onclick=e=>{const b=e.target.closest("[data-pre]");if(b){const p=PRESETS[+b.dataset.pre];add(p[0],p[1])}};
+$("list").addEventListener("input",e=>{const r=e.target.closest(".row");if(!r)return;const s=subs.find(x=>x.id==r.dataset.id);const k=e.target.dataset.k;
+ if(k==="p")s.p=e.target.value.replace(/[^0-9.]/g,"");else s[k]=e.target.value;
+ r.querySelector(".yr").textContent=gbp(yearly(s))+" a year";renderReceipt();save()});
+$("list").addEventListener("click",e=>{const r=e.target.closest(".row");if(!r)return;const i=subs.findIndex(x=>x.id==r.dataset.id);
+ const c=e.target.closest("[data-d]");if(c){subs[i].d=c.dataset.d;all();return}
+ if(e.target.closest("[data-del]")){last={i,s:subs[i]};subs.splice(i,1);$("undo").hidden=false;all()}});
+$("steps").addEventListener("change",e=>{const i=e.target.dataset.step;if(i!=null){done[+i]=e.target.checked;save()}});
+renderPresets();renderSteps();if(!load())subs=SAMPLE.map(s=>({...s,id:uid++}));all();
+}
+</script></body></html>
