@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buy Now, Pay Later Stack Calculator · Tony's Money Maths</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: Tony's Money Maths: calm, friendly, a friend adding up every app with you.
+IDEA: the episode's own picture: small "pay in 4" plans stacking onto the same calendar.
+PICTURE: a 6-week payment calendar with each plan's tiles stacked per date; paydays marked; the heaviest 2 weeks called out.
+COLOUR and TYPE: channel palette: cream ground, ink, green good, coral cost, gold caution; Inter 500-900.
+LAYOUT: plan list + paycheck inputs; big results; stacked calendar chart; the 6-step plan; help links per country.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#F5F1E8,#14181F);--card:light-dark(#fff,#1D232D);--ink:light-dark(#1F2633,#ECEFF3);--mut:light-dark(#6B7280,#9AA3AF);--line:light-dark(rgba(31,38,51,.1),rgba(255,255,255,.1));--green:light-dark(#0B7A55,#34D399);--coral:light-dark(#E5485F,#FB7185);--blue:light-dark(#3D9BD6,#5BB6E6);--gold:light-dark(#C98A1E,#E8C27A);--field:light-dark(#F6F4EF,#262D38)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 8px;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 14px;font-weight:900}
+.lede{color:var(--mut);max-width:62ch;margin:0}
+.brand{font-weight:900;letter-spacing:.02em;margin-bottom:18px;font-size:15px}.brand b{color:var(--green)}
+.grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;margin-top:24px}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 18px 40px -22px rgba(31,38,51,.35),inset 0 0 0 1px var(--line)}
+label,.lab{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
+.in{display:flex;align-items:center;background:var(--field);border-radius:12px;padding:0 10px;min-height:44px}
+.in span{color:var(--mut);font-weight:700}
+input,select{font:inherit;font-size:16px;font-weight:800;color:var(--ink);background:transparent;border:0;outline:0;width:100%;padding:8px 4px;min-height:42px}
+.in:focus-within{box-shadow:0 0 0 3px var(--blue)}
+.plan{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,.9fr) minmax(0,1.05fr) 36px;gap:8px;align-items:center;margin-bottom:8px}
+.plan .dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;flex:none}
+.head{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,.9fr) minmax(0,1.05fr) 36px;gap:8px;font-size:12px;font-weight:800;color:var(--mut);margin:6px 0}
+.x{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:10px;min-height:42px;background:var(--field);color:var(--mut);cursor:pointer}
+.btn{font:inherit;font-weight:800;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--field);color:var(--ink);cursor:pointer;margin:10px 8px 0 0}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,.x:focus-visible{outline:3px solid var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{color:var(--mut);font-size:13px;margin-top:6px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.k{border-radius:16px;padding:14px 16px;background:var(--field)}
+.k small{display:block;color:var(--mut);font-weight:800;font-size:13px}
+.k b{display:block;font-size:clamp(24px,2.8vw,34px);font-weight:900;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.k.c b{color:var(--coral)}.k.g b{color:var(--gold)}
+.say{font-size:18px;font-weight:700;margin:16px 0 4px}.say em{font-style:normal;color:var(--coral)}
+.fig{position:relative;min-height:340px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;font-weight:700;color:var(--mut)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+.steps .card h3{margin:0 0 6px;font-size:17px}.steps .card p{margin:0;color:var(--mut);font-size:15px}
+.steps .card h3::before{counter-increment:s;content:counter(s)". ";color:var(--green)}
+.help{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.help h3{margin:0 0 6px;font-size:17px}.help p{margin:0 0 6px;font-size:15px}.help a{color:var(--green);font-weight:800}
+.foot{color:var(--mut);font-size:13px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{grid-template-columns:repeat(2,minmax(0,1fr))}.help,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.help,.steps{grid-template-columns:minmax(0,1fr)}.plan{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 36px;padding-bottom:8px;border-bottom:1px solid var(--line)}.plan>.in:first-child{grid-column:1/-1}.head{display:none}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="brand">TONY&rsquo;S MONEY <b>MATHS</b></div>
+  <h1>What do all your &ldquo;pay in 4&rdquo; plans really add up to?</h1>
+  <p class="lede">Each checkout only shows you the first payment. Put in every buy now, pay later plan you have, across every app, and see what really leaves your account, and when.</p>
+
+  <div class="grid">
+    <form class="card" id="f" autocomplete="off">
+      <div class="lab">Your plans (pay in 4: a quarter today, then every 2 weeks)</div>
+      <div class="head"><span>What</span><span>Price</span><span>Bought</span><span></span></div>
+      <div id="plans"></div>
+      <button class="btn" type="button" id="add">+ Add a plan</button>
+      <div class="two">
+        <div><label for="payday">Next payday</label><div class="in"><input id="payday" type="date"></div></div>
+        <div><label for="freq">Paid every</label><div class="in"><select id="freq"><option value="7">week</option><option value="14" selected>2 weeks</option><option value="month">month</option></select></div></div>
+      </div>
+      <label for="fee">Late fee per missed payment</label><div class="in"><span>$</span><input id="fee" inputmode="decimal" value="7"></div>
+      <div class="hint">Klarna US charges up to $7 and Afterpay up to $8, both capped at 25% of the order. Some providers, like Affirm, charge no late fees. Check your app.</div>
+      <button class="btn" type="button" id="reset">Reset to Maya's month (episode example)</button>
+      <button class="btn" type="button" id="clear">Start empty</button>
+    </form>
+
+    <div class="card">
+      <div class="res">
+        <div class="k"><small>Plans running</small><b id="n">–</b></div>
+        <div class="k c"><small>Still owed</small><b id="owed">–</b></div>
+        <div class="k g"><small>Heaviest 2 weeks</small><b id="peak">–</b></div>
+        <div class="k c"><small>If every payment were late</small><b id="risk">–</b></div>
+      </div>
+      <p class="say" id="say"></p>
+      <div class="legend" id="leg"></div>
+      <div class="fig"><svg id="ch" role="img" aria-label="Upcoming payments by date, stacked by plan"></svg></div>
+      <p class="hint" id="clash"></p>
+    </div>
+  </div>
+</div>
+
+<div class="band">
+  <h2>The 6-step escape plan</h2>
+  <div class="steps">
+    <div class="card"><h3>The 2-second test</h3><p>Would you buy it today at the full price? If not, the button is helping you forget the cost, not afford it.</p></div>
+    <div class="card"><h3>One at a time</h3><p>Never run more than one plan at once. One plan is a payment. 6 plans is a debt.</p></div>
+    <div class="card"><h3>List every plan</h3><p>Every app, amount and date in one place. The total above is your real bill, not the first payment on the screen.</p></div>
+    <div class="card"><h3>Line up your payday</h3><p>Many apps let you change a date or pay early. Move payments to just after you're paid.</p></div>
+    <div class="card"><h3>Missed one? Ask</h3><p>Ask the provider to waive the late fee. In one LendingTree survey, about 3 in 4 people who asked got it waived.</p></div>
+    <div class="card"><h3>Not for things you use up</h3><p>If you're borrowing for groceries, that's a sign to get free help below, not another plan.</p></div>
+  </div>
+</div>
+
+<div class="band">
+  <h2>Struggling with buy now, pay later or other debt? Free, confidential help</h2>
+  <div class="help">
+    <div class="card"><h3>United States</h3><p>NFCC nonprofit credit counseling</p><p><a href="https://www.nfcc.org">nfcc.org</a> · 800-388-2227</p><p><a href="https://www.consumerfinance.gov/">CFPB</a></p></div>
+    <div class="card"><h3>United Kingdom</h3><p><a href="https://www.moneyhelper.org.uk">MoneyHelper</a> · 0800 138 7777</p><p><a href="https://www.stepchange.org">StepChange</a></p><p><a href="https://www.citizensadvice.org.uk">Citizens Advice</a></p></div>
+    <div class="card"><h3>Canada</h3><p><a href="https://creditcounsellingcanada.ca">Credit Counselling Canada</a> · 1-866-398-5999</p><p><a href="https://www.canada.ca/en/financial-consumer-agency.html">FCAC</a></p></div>
+    <div class="card"><h3>Australia</h3><p><a href="https://ndh.org.au">National Debt Helpline</a> · 1800 007 007</p><p><a href="https://moneysmart.gov.au/credit-cards/buy-now-pay-later-services">Moneysmart: buy now pay later</a></p></div>
+  </div>
+  <p class="foot" style="margin-top:18px">Education only, not financial advice. Assumes standard pay in 4: 25% at checkout, then 3 more payments every 2 weeks. Your provider's schedule, fees and caps may differ. Nothing you enter leaves this page. The default example matches Maya's month from the Tony's Money Maths buy now, pay later episode.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COLS=['#E5485F','#3D9BD6','#C98A1E','#0B7A55','#8B5CF6','#F97316','#14B8A6','#DB2777'];
+const DAY=864e5;
+const iso=d=>new Date(d).toISOString().slice(0,10);
+const today=()=>{const t=new Date();t.setHours(12,0,0,0);return t.getTime()};
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(n)?Math.max(0,n):0};
+const usd=v=>'$'+Math.round(v).toLocaleString('en-US');
+const usd2=v=>'$'+(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+const fmt=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+
+// Maya's month, anchored so "today" is day 25 of her month (as in the episode)
+function maya(){const t0=today()-25*DAY;return{plans:[["Jacket",120,0],["Sneakers",140,2],["Headphones",200,9],["Concert tickets",240,16],["Groceries",88,23],["Birthday gift",100,25]].map(([n,p,d])=>({n,p,d:iso(t0+d*DAY)})),payday:iso(t0+32*DAY),freq:'14',fee:7}}
+let st=maya();
+try{const s=JSON.parse(localStorage.getItem('tmm-bnpl')||'null');if(s&&s.plans)st=s}catch(e){}
+
+function rowHTML(p,i){return `<div class="plan"><div class="in"><span class="dot" style="background:${COLS[i%COLS.length]}"></span><input aria-label="What" data-i="${i}" data-k="n" value="${p.n.replace(/"/g,'&quot;')}"></div><div class="in"><span>$</span><input aria-label="Price" inputmode="decimal" data-i="${i}" data-k="p" value="${p.p}"></div><div class="in"><input aria-label="Date bought" type="date" data-i="${i}" data-k="d" value="${p.d}"></div><button type="button" class="x" aria-label="Remove ${p.n}" data-rm="${i}">×</button></div>`}
+function drawForm(){$('plans').innerHTML=st.plans.map(rowHTML).join('');$('payday').value=st.payday;$('freq').value=st.freq;$('fee').value=st.fee}
+
+function paydays(from,to){const out=[];let t=new Date(st.payday+'T12:00').getTime();if(!isFinite(t))return out;
+  const step=st.freq==='month'?null:+st.freq*DAY;
+  const back=d=>{const x=new Date(d);x.setMonth(x.getMonth()-1);return x.getTime()};const fwd=d=>{const x=new Date(d);x.setMonth(x.getMonth()+1);return x.getTime()};
+  while(t>from)t=step?t-step:back(t);
+  while(t<=to){if(t>=from)out.push(t);t=step?t+step:fwd(t)}return out}
+
+function calc(){
+  const T=today();const pays=[];
+  st.plans.forEach((p,i)=>{const b=new Date(p.d+'T12:00').getTime();if(!isFinite(b)||!p.p)return;
+    for(let k=0;k<4;k++)pays.push({i,t:b+k*14*DAY,a:p.p/4,n:p.n,price:p.p})});
+  const future=pays.filter(x=>x.t>T);
+  const active=new Set(future.map(x=>x.i));
+  const owed=future.reduce((s,x)=>s+x.a,0);
+  let peak=0,peakStart=T;
+  for(let s=T;s<=T+70*DAY;s+=DAY){const v=future.filter(x=>x.t>=s&&x.t<s+14*DAY).reduce((a,x)=>a+x.a,0);if(v>peak){peak=v;peakStart=s}}
+  const fee=num(st.fee);
+  const risk=future.reduce((s,x)=>s+Math.min(fee,x.price*0.25),0);
+  // dates with 2+ payments that land before the next payday after the previous one
+  const byDay={};future.forEach(x=>{const k=iso(x.t);(byDay[k]=byDay[k]||[]).push(x)});
+  const pd=paydays(T-35*DAY,T+90*DAY);
+  const tight=Object.entries(byDay).filter(([k,v])=>v.length>1).map(([k,v])=>{const t=new Date(k+'T12:00').getTime();const next=pd.find(p=>p>=t);return{k,t,v,sum:v.reduce((a,x)=>a+x.a,0),gap:next?Math.round((next-t)/DAY):null}});
+  return{T,pays,future,active,owed,peak,peakStart,risk,byDay,pd,tight};
+}
+
+function chart(r){
+  const svg=$('ch');const W=svg.clientWidth||700,H=svg.clientHeight||340,ml=46,mr=10,mt=16,mb=34;
+  const t0=r.T-21*DAY,t1=r.T+63*DAY;const span=t1-t0;
+  const x=t=>ml+(t-t0)/span*(W-ml-mr);
+  const days={};r.pays.filter(p=>p.t>=t0&&p.t<=t1).forEach(p=>{const k=iso(p.t);(days[k]=days[k]||[]).push(p)});
+  const maxv=Math.max(50,...Object.values(days).map(v=>v.reduce((a,p)=>a+p.a,0)));
+  const nice=Math.ceil(maxv*1.3/40)*40;const y=v=>H-mb-(v/nice)*(H-mt-mb);
+  const bw=Math.max(8,Math.min(26,(W-ml-mr)/84*1.6));
+  let s='';
+  for(let g=0;g<=4;g++){const v=nice*g/4;s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end" font-size="12" font-weight="700" fill="var(--mut)">${usd(v)}</text>`}
+  s+=`<rect x="${x(r.peakStart)}" y="${mt}" width="${x(r.peakStart+14*DAY)-x(r.peakStart)}" height="${H-mt-mb}" fill="var(--gold)" opacity=".12"/>`;
+  r.pd.filter(p=>p>=t0&&p<=t1).forEach(p=>{s+=`<line x1="${x(p)}" x2="${x(p)}" y1="${mt}" y2="${H-mb}" stroke="var(--green)" stroke-dasharray="4 4" stroke-width="2"/><text x="${x(p)+4}" y="${mt+12}" font-size="12" font-weight="800" fill="var(--green)">payday</text>`});
+  s+=`<line x1="${x(r.T)}" x2="${x(r.T)}" y1="${mt}" y2="${H-mb}" stroke="var(--ink)" stroke-width="2"/><text x="${x(r.T)+4}" y="${mt+28}" font-size="12" font-weight="800" fill="var(--ink)">today</text>`;
+  Object.entries(days).forEach(([k,v])=>{let acc=0;const t=new Date(k+'T12:00').getTime();const past=t<=r.T;
+    v.forEach(p=>{const h=y(acc)-y(acc+p.a);s+=`<rect x="${x(t)-bw/2}" y="${y(acc+p.a)+1}" width="${bw}" height="${Math.max(1,h-2)}" rx="3" fill="${COLS[p.i%COLS.length]}" opacity="${past?.35:1}"><title>${fmt(t)}: ${p.n} ${usd2(p.a)}</title></rect>`;acc+=p.a});
+    if(!past&&v.length>1)s+=`<text x="${x(t)}" y="${y(acc)-6}" text-anchor="middle" font-size="12" font-weight="900" fill="var(--coral)">${usd(acc)}</text>`});
+  for(let w=0;w<=12;w+=2){const t=t0+w*7*DAY;s+=`<text x="${x(t)}" y="${H-10}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mut)">${fmt(t)}</text>`}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+
+function render(){
+  try{localStorage.setItem('tmm-bnpl',JSON.stringify(st))}catch(e){}
+  const r=calc();
+  $('n').textContent=r.active.size;$('owed').textContent=usd(r.owed);$('peak').textContent=usd(r.peak);$('risk').textContent=usd(r.risk);
+  $('leg').innerHTML=st.plans.map((p,i)=>`<span><i style="background:${COLS[i%COLS.length]}"></i>${p.n||'Plan'}</span>`).join('');
+  const first=Math.max(0,...st.plans.map(p=>num(p.p)/4));
+  $('say').innerHTML=r.active.size?`No checkout asked for more than ${usd(first)}. But you still owe <em>${usd(r.owed)}</em> across ${r.active.size} plan${r.active.size>1?'s':''}, and up to <em>${usd(r.peak)}</em> leaves your account in a single 2-week stretch.`:'No plans with payments still to come. Nice.';
+  const t=r.tight.filter(x=>x.gap!==null&&x.gap>0).sort((a,b)=>a.t-b.t)[0];
+  $('clash').textContent=t?`Watch ${fmt(t.t)}: ${t.v.length} payments (${usd(t.sum)}) land ${t.gap} day${t.gap>1?'s':''} before your payday. Ask the apps to move those dates.`:'';
+  chart(r);
+}
+
+$('plans').addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;const p=st.plans[+el.dataset.i];p[el.dataset.k]=el.dataset.k==='p'?num(el.value):el.value;render()});
+$('plans').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;st.plans.splice(+b.dataset.rm,1);drawForm();render()});
+$('add').onclick=()=>{st.plans.push({n:'New plan',p:100,d:iso(today())});drawForm();render()};
+['payday','freq','fee'].forEach(id=>$(id).addEventListener('input',e=>{st[id]=e.target.value;render()}));
+$('reset').onclick=()=>{st=maya();drawForm();render()};
+$('clear').onclick=()=>{st={plans:[],payday:iso(today()+7*DAY),freq:'14',fee:7};drawForm();render()};
+addEventListener('resize',()=>chart(calc()));
+drawForm();render();
+}
+</script>
+</body>
+</html>
