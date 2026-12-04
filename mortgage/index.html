@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mortgage Term Calculator · Tony's Money Maths</title>
+<meta name="description" content="Free mortgage calculator: compare 25, 30, 35 and 40-year terms, see total interest, how fast you build equity, and what overpaying saves.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: Tony's Money Maths: calm, friendly, doing the sums with you. Education only.
+IDEA: EP5's showdown: same loan, different terms; then the "hybrid" (long term, pay more when you can).
+PICTURE: a term comparison table + a balance-over-time chart (your term vs your term with overpayments).
+*/
+:root{color-scheme:light dark;--bg:light-dark(#F5F1E8,#14181F);--card:light-dark(#fff,#1D232D);--ink:light-dark(#1F2633,#ECEFF3);--mut:light-dark(#6B7280,#9AA3AF);--line:light-dark(rgba(31,38,51,.1),rgba(255,255,255,.1));--green:light-dark(#0B7A55,#34D399);--coral:light-dark(#E5485F,#FB7185);--blue:light-dark(#2F6FD6,#6EA2F0);--gold:light-dark(#C98A1E,#E8C27A);--field:light-dark(#F6F4EF,#262D38)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 8px;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 14px;font-weight:900}
+.lede{color:var(--mut);max-width:64ch;margin:0}
+.brand{font-weight:900;letter-spacing:.02em;margin-bottom:18px;font-size:15px}.brand b{color:var(--green)}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;margin-top:24px}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 18px 40px -22px rgba(31,38,51,.35),inset 0 0 0 1px var(--line)}
+label{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
+.in{display:flex;align-items:center;background:var(--field);border-radius:12px;padding:0 12px;min-height:46px}
+.in span{color:var(--mut);font-weight:700}
+input,select{font:inherit;font-size:16px;font-weight:800;color:var(--ink);background:transparent;border:0;outline:0;width:100%;padding:8px 4px;min-height:44px}
+.in:focus-within{box-shadow:0 0 0 3px var(--blue)}
+.hint{color:var(--mut);font-size:13px;margin-top:6px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.k{border-radius:16px;padding:14px 16px;background:var(--field)}
+.k small{display:block;color:var(--mut);font-weight:800;font-size:13px}
+.k b{display:block;font-size:clamp(22px,2.6vw,32px);font-weight:900;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.k.c b{color:var(--coral)}.k.g b{color:var(--green)}.k.b b{color:var(--blue)}
+.say{font-size:18px;font-weight:700;margin:16px 0 4px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:6px}
+th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:800}
+td{font-weight:800}
+tr.me td{background:light-dark(#FBF0D9,#3a2f1a)}
+svg text{font-family:Inter,sans-serif;font-weight:800}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.step{background:var(--field);border-radius:16px;padding:14px}
+.step b{display:block;color:var(--gold);font-size:13px;letter-spacing:.08em}
+.help{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.help div{background:var(--field);border-radius:16px;padding:14px;font-size:14px}
+.help a{color:var(--blue);font-weight:800}
+.foot{color:var(--mut);font-size:13px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.res{grid-template-columns:1fr 1fr}.steps,.help{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="brand">TONY&rsquo;S MONEY <b>MATHS</b> · free tool</div>
+  <h1>Mortgage term calculator</h1>
+  <p class="lede">Same loan, same rate, different term. See what a longer mortgage really costs, how fast you own your home, and what paying a little extra saves. From the episode <i>25 Years vs 35 Years: The Mortgage Showdown</i>.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Your numbers</h2>
+      <label for="loan">Loan amount</label>
+      <div class="in"><span>$</span><input id="loan" inputmode="numeric" value="350,000"></div>
+      <label for="rate">Interest rate (yearly)</label>
+      <div class="in"><input id="rate" inputmode="decimal" value="7"><span>%</span></div>
+      <label for="term">Term</label>
+      <div class="in"><select id="term"><option>15</option><option>20</option><option>25</option><option>30</option><option selected>35</option><option>40</option></select><span>years</span></div>
+      <label for="extra">Extra each month (overpayment)</label>
+      <div class="in"><span>$</span><input id="extra" inputmode="numeric" value="0"></div>
+      <p class="hint">Works the same in any currency: just read $ as £, € or whatever you use. Repayment mortgage, fixed rate, interest charged monthly, no fees.</p>
+    </div>
+
+    <div class="card">
+      <h2>What it costs</h2>
+      <div class="res">
+        <div class="k"><small>Monthly payment</small><b id="pay">–</b></div>
+        <div class="k c"><small>Total interest</small><b id="int">–</b></div>
+        <div class="k"><small>Total paid</small><b id="tot">–</b></div>
+        <div class="k b"><small>Paid off in</small><b id="yrs">–</b></div>
+      </div>
+      <p class="say" id="say"></p>
+      <svg id="chart" viewBox="0 0 760 300" width="100%" role="img" aria-label="Balance owed over time"></svg>
+      <p class="hint">Blue: what you still owe on your term. Green: the same mortgage with your extra payment. The gap between the line and the top is your equity from paying down the loan (before any change in house prices).</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:24px">
+    <h2>Every term, side by side</h2>
+    <table id="tbl"><thead><tr><th>Term</th><th>Monthly</th><th>Total interest</th><th>Owed after 10 years</th><th>Interest vs 25 years</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="card" style="margin-top:24px">
+    <h2>The hybrid: how people do it</h2>
+    <p class="lede" id="hyb"></p>
+    <div class="steps" style="margin-top:14px">
+      <div class="step"><b>STEP 1</b>Work out the payment for a shorter term, like 25 years.</div>
+      <div class="step"><b>STEP 2</b>Ask yourself honestly: could you afford it?</div>
+      <div class="step"><b>STEP 3</b>Need the longer term? That's okay. Just don't borrow more because of it.</div>
+      <div class="step"><b>STEP 4</b>Ask your lender how much you're allowed to overpay, and about any fees.</div>
+      <div class="step"><b>STEP 5</b>Start small, even $50–$100 a month, and raise it when your pay goes up.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:24px">
+    <h2>Struggling with mortgage payments? Free, confidential help</h2>
+    <p class="lede">Talk to your lender early, before you miss a payment.</p>
+    <div class="help" style="margin-top:14px">
+      <div><b>US</b><br>HUD-approved housing counselors: <a href="https://www.hud.gov/counseling" rel="noopener">hud.gov/counseling</a> · NFCC: <a href="https://www.nfcc.org" rel="noopener">nfcc.org</a></div>
+      <div><b>UK</b><br>MoneyHelper: <a href="https://www.moneyhelper.org.uk" rel="noopener">moneyhelper.org.uk</a> · StepChange: <a href="https://www.stepchange.org" rel="noopener">stepchange.org</a> · Citizens Advice: <a href="https://www.citizensadvice.org.uk" rel="noopener">citizensadvice.org.uk</a></div>
+      <div><b>Canada</b><br>Credit Counselling Canada: <a href="https://creditcounsellingcanada.ca" rel="noopener">creditcounsellingcanada.ca</a></div>
+      <div><b>Australia</b><br>National Debt Helpline: <a href="https://ndh.org.au" rel="noopener">ndh.org.au</a> · 1800 007 007</div>
+    </div>
+  </div>
+  <p class="foot" style="margin-top:24px">Tony is a cartoon bar chart, not a financial adviser. This tool is for education only and isn't financial advice. Real mortgages can have fees, rate changes and overpayment limits, so check the terms of your own deal. Nothing you type is stored or sent anywhere.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const num=v=>Number(String(v).replace(/[^0-9.]/g,''))||0;
+const usd=v=>'$'+Math.round(v).toLocaleString('en-US');
+function pmt(P,r,n){return r===0?P/n:P*r/(1-Math.pow(1+r,-n));}
+function sim(P,r,n,extra){ // returns months, interest, balances per month
+  const base=pmt(P,r,n);let b=P,m=0,int=0;const bal=[P];
+  while(b>0.005&&m<n){const i=b*r;int+=i;let pay=base+extra;if(pay>b+i)pay=b+i;b=b+i-pay;m++;bal.push(Math.max(0,b));}
+  return {base,months:m,int,bal};
+}
+function yrs(m){const y=Math.floor(m/12),mo=m%12;return mo?`${y} yrs ${mo} mo`:`${y} years`;}
+function draw(a,b,n){
+  const W=760,H=300,L=86,R=20,T=16,B=36,P=a.bal[0];
+  const X=m=>L+(m/(n*12))*(W-L-R),Y=v=>T+(1-v/P)*(H-T-B);
+  const path=bal=>bal.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  let g=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="currentColor" opacity=".25"/>`;
+  for(let y=0;y<=n;y+=5)g+=`<text x="${X(y*12)}" y="${H-12}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${y}</text>`;
+  g+=`<text x="${L-8}" y="${T+10}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${usd(P)}</text>`;
+  g+=`<path d="${path(a.bal)}" fill="none" stroke="var(--blue)" stroke-width="4"/>`;
+  if(b)g+=`<path d="${path(b.bal)}" fill="none" stroke="var(--green)" stroke-width="4" stroke-dasharray="8 6"/>`;
+  $('chart').innerHTML=g;$('chart').style.color='var(--ink)';
+}
+function run(){
+  const P=num($('loan').value),rate=num($('rate').value),n=Number($('term').value),extra=num($('extra').value),r=rate/100/12;
+  if(!P||!n)return;
+  const a=sim(P,r,n*12,0),b=extra>0?sim(P,r,n*12,extra):null,s=b||a;
+  $('pay').textContent=usd(a.base+(b?extra:0));
+  $('int').textContent=usd(s.int);$('tot').textContent=usd(P+s.int);$('yrs').textContent=yrs(s.months);
+  $('say').innerHTML=b?`Paying <b>${usd(extra)}</b> extra a month clears it <b>${yrs(a.months-s.months)}</b> sooner and saves <b style="color:var(--green)">${usd(a.int-s.int)}</b> in interest.`:`Over ${n} years you'd pay <b style="color:var(--coral)">${usd(a.int)}</b> in interest: ${(a.int/P+1).toFixed(2)}× what you borrowed, in total.`;
+  draw(a,b,n);
+  const ref=sim(P,r,300,0);let rows='';
+  for(const t of [15,20,25,30,35,40]){const x=sim(P,r,t*12,0);const owed=x.bal[Math.min(120,x.bal.length-1)];const d=x.int-ref.int;rows+=`<tr class="${t===n?'me':''}"><td>${t} years</td><td>${usd(x.base)}</td><td>${usd(x.int)}</td><td>${usd(owed)}</td><td style="color:${d>0?'var(--coral)':'var(--green)'}">${d>0?'+':d<0?'−':''}${usd(Math.abs(d))}</td></tr>`;}
+  document.querySelector('#tbl tbody').innerHTML=rows;
+  if(n>25){const h=sim(P,r,n*12,ref.base-a.base);$('hyb').innerHTML=`Take the ${n}-year mortgage (required payment ${usd(a.base)}) but choose to pay the 25-year amount, ${usd(ref.base)}. It's paid off in about <b>${yrs(h.months)}</b> with <b>${usd(h.int)}</b> of interest instead of ${usd(a.int)}, and on a hard month you can drop back to ${usd(a.base)} without missing a payment (if your lender allows overpayments).`;}
+  else $('hyb').innerHTML=`Pick a term longer than 25 years above to see the hybrid: a long term for flexibility, paying the shorter term's amount when you can.`;
+}
+['loan','rate','term','extra'].forEach(id=>$(id).addEventListener('input',run));run();
+</script>
+</body>
+</html>
