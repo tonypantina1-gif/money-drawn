@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimum Payment Calculator · Tony's Money Maths</title>
+<meta name="description" content="How long will paying only the minimum on your credit card take, and what will it cost? Compare it with a fixed monthly payment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#F4F0E6,#0B0D10);--panel:light-dark(#FFFFFF,#141920);--ink:light-dark(#17140F,#F2EFE8);--mute:light-dark(#6B655C,#8A8F98);
+  --line:light-dark(rgba(23,20,15,.12),rgba(242,239,232,.10));--grid:light-dark(rgba(23,20,15,.06),rgba(242,239,232,.05));
+  --green:light-dark(#0E8F62,#34D399);--coral:light-dark(#D9415B,#FB7185);--gold:light-dark(#9A6B12,#E8C27A)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.02em;font-size:15px;color:var(--ink);text-decoration:none}
+.brand i{display:inline-flex;gap:3px;align-items:flex-end;height:18px}.brand i b{width:5px;border-radius:2px;background:var(--ink)}.brand i b:last-child{background:var(--green)}
+.brand em{font-style:normal;color:var(--green)}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:18px 0 10px;text-wrap:balance;font-weight:900;max-width:22ch}
+.lede{color:var(--mute);max-width:62ch;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;margin-top:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.row{margin-bottom:18px}.hint{font-size:13px;color:var(--mute);margin-top:4px}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;min-height:46px}
+.in span{color:var(--mute);font-weight:600}.in input{flex:1;border:0;background:transparent;color:var(--ink);font:600 16px Inter,sans-serif;padding:10px 6px;outline:none;width:100%}
+.in:focus-within{outline:2px solid var(--green);outline-offset:1px}
+select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;padding:0 10px}
+select:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 14px Inter,sans-serif;padding:0 14px;cursor:pointer}
+button.solid{background:var(--green);color:#06130D;border-color:transparent}
+.result{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:8px}
+.big{font-weight:900;font-size:clamp(34px,5.4vw,60px);line-height:1;color:var(--coral);white-space:nowrap}
+.sub{color:var(--mute);font-size:15px}
+.fig{position:relative;min-height:320px;margin-top:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:6px}.legend b{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.stat small{display:block;color:var(--mute);font-size:13px}.stat strong{display:block;font-size:22px;font-weight:800;white-space:nowrap;margin-top:2px}
+.stat em{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
+.save{margin-top:16px;padding:16px;border-radius:14px;background:color-mix(in srgb,var(--green) 14%,transparent);border:1px solid color-mix(in srgb,var(--green) 40%,transparent);font-weight:600}
+.save strong{color:var(--green);white-space:nowrap}
+.warn{margin-top:16px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--coral) 12%,transparent);font-weight:600}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.help a{color:var(--ink);font-weight:700}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){#path-min,#path-you{transition:d .35s ease}}
+</style>
+</head>
+<body>
+<div class="band">
+  <a class="brand" href="../"><i><b style="height:7px"></b><b style="height:11px"></b><b style="height:18px"></b></i>TONY'S <em>MONEY MATHS</em></a>
+  <h1>How long will the minimum payment really take?</h1>
+  <p class="lede">Put in your card's balance and interest rate. See how long paying only the minimum takes, what it costs in total, and what changes if you fix your payment instead.</p>
+
+  <div class="grid">
+    <form class="card" id="f" autocomplete="off">
+      <div class="row"><label for="bal">Balance</label><div class="in"><span>£</span><input id="bal" inputmode="decimal" value="3000"></div></div>
+      <div class="row"><label for="apr">Interest rate (APR)</label><div class="in"><input id="apr" inputmode="decimal" value="24.9"><span>%</span></div><div class="hint">On your statement, usually labelled "purchase rate".</div></div>
+      <div class="row"><label for="rule">How your card works out the minimum</label>
+        <select id="rule"><option value="pi">A % of the balance plus that month's interest</option><option value="p">A % of the balance only</option></select></div>
+      <div class="two">
+        <div class="row"><label for="pct">Minimum %</label><div class="in"><input id="pct" inputmode="decimal" value="1"><span>%</span></div></div>
+        <div class="row"><label for="floor">Minimum floor</label><div class="in"><span>£</span><input id="floor" inputmode="decimal" value="25"></div></div>
+      </div>
+      <div class="hint" style="margin:-8px 0 18px">Both are in your card's summary box, under "minimum payment".</div>
+      <div class="row"><label for="fix">Your fixed monthly payment</label><div class="in"><span>£</span><input id="fix" inputmode="decimal" value="92.25"></div><div class="hint">Tip: start with your first minimum payment and never let it shrink.</div></div>
+      <div class="two"><button type="button" id="useFirst">Use my first minimum</button><button type="button" id="reset">Video example</button></div>
+    </form>
+
+    <section class="card" aria-live="polite">
+      <div class="result"><div class="big" id="bigMin">15 years 5 months</div><div class="sub" id="bigSub">paying only the minimum</div></div>
+      <div class="sub" id="youLine"></div>
+      <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Balance over time: minimum payments compared with your fixed payment"></svg></div>
+      <div class="legend"><span><b style="background:var(--coral)"></b>Minimum payments only</span><span><b style="background:var(--green)"></b>Your fixed payment</span></div>
+      <div class="stats">
+        <div class="stat"><small>First minimum payment</small><strong id="sFirst">£92.25</strong><em>then it shrinks as the balance falls</em></div>
+        <div class="stat"><small>Total paid on the minimum</small><strong id="sPaid">£8,092</strong><em id="sInt">£5,092 of it interest</em></div>
+        <div class="stat"><small>Total paid at your fixed amount</small><strong id="sYouPaid">£5,046</strong><em id="sYouInt">£2,046 of it interest</em></div>
+      </div>
+      <div id="msg"></div>
+      <div class="two" style="margin-top:14px"><button type="button" class="solid" id="copy">Copy my result</button><span class="small" id="copied" style="align-self:center"></span></div>
+    </section>
+  </div>
+</div>
+
+<div class="band">
+  <div class="help">
+    <div class="card"><strong>Struggling to pay?</strong><p class="small">You're not alone, and the help is free. Talk to your card company early: they have to treat you fairly. Free, confidential debt advice:</p>
+      <p>UK: <a href="https://www.stepchange.org">StepChange</a> · <a href="https://www.moneyhelper.org.uk">MoneyHelper</a> (0800 138 7777) · <a href="https://www.nationaldebtline.org">National Debtline</a><br>
+      US: <a href="https://www.nfcc.org">NFCC</a> · 800-388-2227<br>
+      Canada: <a href="https://creditcounsellingcanada.ca">Credit Counselling Canada</a><br>
+      Australia: <a href="https://ndh.org.au">National Debt Helpline</a> · 1800 007 007</p></div>
+    <div class="card"><strong>How this is worked out</strong>
+      <p class="small">Interest is charged monthly at APR ÷ 12 on the balance, with no new spending, fees or rate changes. Each month's payment is the larger of the floor or your card's percentage rule, never more than what's owed. Real cards can differ: they may charge interest daily, add fees or change rates, so treat the results as an illustration.</p>
+      <p class="small">From the Tony's Money Maths episode <em>The Credit Card Payment Designed to Keep You in Debt for 15 Years</em>. Education only, not financial advice.</p></div>
+  </div>
+</div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const ids = ["bal","apr","rule","pct","floor","fix"];
+const gbp = (v, d = 0) => "£" + v.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const num = (id) => { const v = parseFloat(String($(id).value).replace(/[£,%\s]/g, "")); return isFinite(v) ? v : 0; };
+const dur = (m) => { const y = Math.floor(m / 12), r = m % 12; return [y ? `${y} year${y > 1 ? "s" : ""}` : "", r ? `${r} month${r > 1 ? "s" : ""}` : ""].filter(Boolean).join(" ") || "0 months"; };
+
+function run(bal, apr, pct, floor, rule, fixed) {
+  const r = apr / 100 / 12; let b = bal, m = 0, paid = 0, intr = 0, first = null; const s = [b];
+  while (b > 0.005 && m < 1200) {
+    const i = Math.round(b * r * 100) / 100;
+    let pay = fixed ? fixed : Math.max(floor, rule === "pi" ? b * pct / 100 + i : b * pct / 100);
+    if (pay <= i + 0.004) return { never: true, first: pay };
+    pay = Math.min(Math.round(pay * 100) / 100, b + i); if (first === null) first = pay;
+    b = Math.round((b + i - pay) * 100) / 100; paid += pay; intr += i; m++; s.push(b);
+  }
+  return { months: m, paid, intr, first, s, capped: m >= 1200 };
+}
+
+let A, B;
+function calc() {
+  const bal = num("bal"), apr = num("apr"), pct = num("pct"), floor = num("floor"), fix = num("fix"), rule = $("rule").value;
+  try { localStorage.setItem("tmm-cc", JSON.stringify(Object.fromEntries(ids.map((k) => [k, $(k).value])))); } catch (e) {}
+  if (bal <= 0) { $("bigMin").textContent = "Enter a balance"; $("bigSub").textContent = ""; return; }
+  A = run(bal, apr, pct, floor, rule, 0);
+  B = fix > 0 ? run(bal, apr, pct, floor, rule, fix) : null;
+  const msg = $("msg"); msg.innerHTML = "";
+  if (A.never) { $("bigMin").textContent = "Never"; $("bigSub").textContent = "the minimum doesn't cover the interest"; }
+  else { $("bigMin").textContent = A.capped ? "100+ years" : dur(A.months); $("bigSub").textContent = "paying only the minimum"; }
+  $("sFirst").textContent = gbp(A.first ?? 0, 2);
+  $("sPaid").textContent = A.never ? "—" : gbp(A.paid); $("sInt").textContent = A.never ? "" : `${gbp(A.intr)} of it interest`;
+  if (B && !B.never) {
+    $("youLine").innerHTML = `At <strong>${gbp(fix, 2)}</strong> a month: clear in <strong style="color:var(--green)">${dur(B.months)}</strong>`;
+    $("sYouPaid").textContent = gbp(B.paid); $("sYouInt").textContent = `${gbp(B.intr)} of it interest`;
+    if (!A.never && A.paid > B.paid) {
+      const d = document.createElement("div"); d.className = "save";
+      d.innerHTML = `Fixing it at ${gbp(fix, 2)} saves you <strong>${gbp(A.paid - B.paid)}</strong> and <strong>${dur(A.months - B.months)}</strong>.`;
+      msg.appendChild(d);
+    }
+  } else {
+    $("youLine").textContent = B && B.never ? "That fixed payment doesn't cover the monthly interest, so the balance would never fall." : "";
+    $("sYouPaid").textContent = "—"; $("sYouInt").textContent = "";
+    if (B && B.never) { const d = document.createElement("div"); d.className = "warn"; d.textContent = `Try at least ${gbp(Math.ceil(bal * apr / 1200) + 1)} a month.`; msg.appendChild(d); }
+  }
+  draw();
+}
+
+const svg = $("chart");
+function draw() {
+  if (!A) return;
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const narrow = W < 520, L = narrow ? 44 : 58, R = 16, T = 14, Bm = 30;
+  const sa = A.never ? [] : A.s, sb = B && !B.never ? B.s : [];
+  const months = Math.max(sa.length, sb.length, 2) - 1, maxV = Math.max(sa[0] || 0, sb[0] || 0, 1);
+  const x = (m) => L + (m / months) * (W - L - R), y = (v) => T + (1 - v / maxV) * (H - T - Bm);
+  const path = (s) => s.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const area = (s) => s.length ? `${path(s)}L${x(s.length - 1)},${y(0)}L${x(0)},${y(0)}Z` : "";
+  const yrs = Math.ceil(months / 12), step = yrs > 20 ? 5 : yrs > 8 ? 2 : 1;
+  let g = "";
+  for (let k = 0; k <= 4; k++) { const v = maxV * k / 4; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${v >= 1000 ? "£" + (+(v / 1000).toFixed(2)) + "k" : "£" + Math.round(v)}</text>`; }
+  for (let yr = 0; yr <= yrs; yr += step) { if (yr * 12 > months) break; g += `<text x="${x(yr * 12)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${yr === 0 ? "Now" : narrow ? yr : yr + "y"}</text>`; }
+  const short = (m) => dur(m).replace(" years", "y").replace(" year", "y").replace(" months", "m").replace(" month", "m");
+  const end = (s, c) => s.length ? `<circle cx="${x(s.length - 1)}" cy="${y(0)}" r="5" fill="${c}"/><text x="${Math.min(x(s.length - 1), W - R - 4)}" y="${y(0) - 12}" text-anchor="${x(s.length - 1) > W - 90 ? "end" : "middle"}" font-size="12" font-weight="700" fill="${c}">${short(s.length - 1)}</text>` : "";
+  svg.innerHTML = `${g}<path d="${area(sa)}" fill="var(--coral)" opacity=".10"/><path d="${area(sb)}" fill="var(--green)" opacity=".12"/>
+    <path id="path-min" d="${sa.length ? path(sa) : ""}" fill="none" stroke="var(--coral)" stroke-width="3" stroke-linejoin="round"/>
+    <path id="path-you" d="${sb.length ? path(sb) : ""}" fill="none" stroke="var(--green)" stroke-width="3" stroke-linejoin="round"/>
+    ${end(sb, "var(--green)")}${end(sa, "var(--coral)")}`;
+}
+new ResizeObserver(draw).observe(svg);
+
+const defaults = { bal: "3000", apr: "24.9", rule: "pi", pct: "1", floor: "25", fix: "92.25" };
+try { const s = JSON.parse(localStorage.getItem("tmm-cc") || "null"); if (s) ids.forEach((k) => { if (s[k] != null) $(k).value = s[k]; }); } catch (e) {}
+ids.forEach((k) => { $(k).addEventListener("input", calc); $(k).addEventListener("change", calc); });
+$("f").addEventListener("submit", (e) => e.preventDefault());
+$("useFirst").addEventListener("click", () => { if (A && A.first) { $("fix").value = A.first.toFixed(2); calc(); } });
+$("reset").addEventListener("click", () => { ids.forEach((k) => ($(k).value = defaults[k])); calc(); });
+$("copy").addEventListener("click", async () => {
+  const t = `Paying only the minimum on ${gbp(num("bal"))} at ${num("apr")}% APR: ${A.never ? "never cleared" : dur(A.months) + ", " + gbp(A.paid) + " in total"}.` + (B && !B.never ? ` Fixed at ${gbp(num("fix"), 2)}/month: ${dur(B.months)}, ${gbp(B.paid)}.` : "") + " (Tony's Money Maths calculator, illustrative)";
+  try { await navigator.clipboard.writeText(t); $("copied").textContent = "Copied"; } catch (e) { $("copied").textContent = t; }
+});
+calc();
+}
+</script>
+</body>
+</html>
