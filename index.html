@@ -1,25 +1,264 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tony's Money Maths Tools</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;800;900&display=swap" rel="stylesheet">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tony's Money Maths: free money calculators and lessons</title>
+<meta name="description" content="Free calculators and plain-English lessons on the money traps built to be missed: credit cards, subscriptions, car loans, buy now pay later and mortgages. Education only, not financial advice.">
+<link rel="canonical" href="https://tonysmoneymaths.com/">
+<meta property="og:title" content="Tony's Money Maths">
+<meta property="og:description" content="Do the maths before they do. Free money calculators and lessons.">
+<meta property="og:image" content="https://tonysmoneymaths.com/tony-wave.png">
+<link rel="icon" href="tony-wave.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@600;700&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F5F1E8,#14181F);--card:light-dark(#fff,#1D232D);--ink:light-dark(#1F2633,#ECEFF3);--mut:light-dark(#6B7280,#9AA3AF);--green:light-dark(#0B7A55,#34D399)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:clamp(28px,6vw,72px) 20px}
-.brand{font-weight:900;font-size:15px;letter-spacing:.02em}.brand b{color:var(--green)}
-h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:14px 0 8px;font-weight:900}
-p{color:var(--mut);margin:0 0 24px}
-a.tool{display:block;background:var(--card);border-radius:20px;padding:22px 24px;margin-bottom:14px;text-decoration:none;color:inherit;box-shadow:0 16px 36px -22px rgba(31,38,51,.35)}
-a.tool b{display:block;font-size:22px;font-weight:900}a.tool span{color:var(--mut)}a.tool:focus-visible{outline:3px solid var(--green)}
-small{color:var(--mut)}
-</style></head><body><main>
-<div class="brand">TONY&rsquo;S MONEY <b>MATHS</b></div>
-<h1>Free money tools</h1>
-<p>Companion tools for the Tony's Money Maths YouTube channel. Free, no sign-up, nothing stored on a server.</p>
-<a class="tool" href="credit-card/"><b>Credit card minimum payment calculator</b><span>See how long paying only the minimum takes, what it really costs, and what fixing your payment saves.</span></a>
-<a class="tool" href="car-loan/"><b>Car loan true cost calculator</b><span>See the real total, the interest, and how long you'd owe more than the car is worth.</span></a>
-<a class="tool" href="mortgage/"><b>Mortgage term calculator</b><span>Compare 25, 30, 35 and 40-year mortgages: total interest, how fast you own your home, and what overpaying saves.</span></a>
-<a class="tool" href="pay-later/"><b>Buy now, pay later stack calculator</b><span>Add up every pay in 4 plan across every app and see what really leaves your account, and when.</span></a>
-<a class="tool" href="subscription-audit/"><b>Subscription audit</b><span>List your subscriptions and see what they really cost you each year.</span></a>
-<small>Education only, not financial advice.</small>
-</main></body></html>
+body{margin:0;background:#F7F2E6}
+a{color:#161B26}a:hover{color:#0B7A4B}
+.paper{background-color:#F7F2E6;background-image:linear-gradient(rgba(58,98,170,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(58,98,170,.09) 1px,transparent 1px);background-size:28px 28px}
+.torn{position:relative}
+.torn::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 7px -2px,transparent 7px,#FFFDF7 7.5px) 0 0/14px 10px repeat-x}
+.hl-mint{background:linear-gradient(transparent 18%,#9FF0C4 18%,#9FF0C4 88%,transparent 88%);padding:0 .12em;margin:0 -.05em}
+.hl-coral{background:linear-gradient(transparent 18%,#FFB4A8 18%,#FFB4A8 88%,transparent 88%);padding:0 .12em;margin:0 -.05em}
+a:focus-visible,button:focus-visible{outline:3px solid #0B7A4B;outline-offset:3px}
+.tool:hover{transform:rotate(0deg) translateY(-4px)!important}
+.tab{font:700 15px "Bricolage Grotesque",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;cursor:pointer;border:2px solid #161B26;background:transparent;color:#161B26}.tab[aria-pressed="true"]{background:#161B26;color:#FFFDF7}
+html{scroll-behavior:smooth}
+@media (max-width:640px){header,section,footer{padding-left:44px!important;padding-right:20px!important}.mline{left:24px!important}#sum-lines{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="paper" style="min-height: 100vh; font-family: 'Bricolage Grotesque', system-ui, sans-serif; color: #161B26; position: relative; overflow: hidden">
+<div class="mline" aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 64px; width: 2px; background: #E7685F; opacity: .55"></div>
+
+<header style="max-width: 1240px; margin: 0 auto; padding: 28px 32px 0 96px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between">
+<a href="#top" style="display: flex; align-items: flex-end; gap: 10px; text-decoration: none">
+<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="16" width="7" height="12" rx="1.5" fill="#1E2A44"></rect><rect x="11.5" y="9" width="7" height="19" rx="1.5" fill="#1E2A44"></rect><rect x="21" y="2" width="7" height="26" rx="1.5" fill="#19B36B"></rect></svg>
+<span style="font-weight: 800; font-size: 20px; letter-spacing: -.01em; line-height: 1">Tony’s Money <span style="color: #0B7A4B">Maths</span></span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; font-weight: 600; font-size: 16px">
+<a href="#calculators" style="text-decoration: none">Calculators</a>
+<a href="#lessons" style="text-decoration: none">Lessons</a>
+<a href="#help" style="text-decoration: none">Get help</a>
+<a href="https://www.youtube.com/@TonysMoneyMaths" style="text-decoration: none; background: #161B26; color: #FFFDF7; padding: 12px 18px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z" fill="#FFFDF7"></path></svg>Watch on YouTube</a>
+</nav>
+</header>
+
+<section id="top" style="max-width: 1240px; margin: 0 auto; padding: 72px 32px 96px 96px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 520px; min-width: 0">
+<p style="font-family: Caveat, cursive; font-size: 30px; color: #2F5BB7; margin: 0 0 6px; transform: rotate(-2deg); transform-origin: left">Lesson 0: read the small print</p>
+<h1 style="margin: 0; font-size: clamp(52px, 7vw, 96px); line-height: .95; letter-spacing: -.035em; font-weight: 800">Do the maths before <span class="hl-coral">they do.</span></h1>
+<p style="margin: 28px 0 0; font-size: 21px; line-height: 1.5; max-width: 34em; color: #3A4150">Free calculators and plain-English episodes on the money traps that are built to be missed. Every sum worked out on paper by a bar chart called Tony.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px">
+<a href="#calculators" style="text-decoration: none; background: #19B36B; color: #0A2417; font-weight: 800; font-size: 18px; padding: 16px 26px; border-radius: 14px; border: 2px solid #161B26; box-shadow: 4px 4px 0 #161B26">Try a calculator</a>
+<a href="https://youtu.be/FlsEgCuTbxc" style="text-decoration: none; background: #FFFDF7; font-weight: 800; font-size: 18px; padding: 16px 26px; border-radius: 14px; border: 2px solid #161B26">Watch the latest lesson</a>
+</div>
+</div>
+
+<div style="flex: 1 1 460px; min-width: 0; position: relative; padding-top: 140px">
+<div style="background: #FFFDF7; border: 2px solid #161B26; border-radius: 6px; padding: 26px 30px 34px; transform: rotate(1.5deg); box-shadow: 10px 12px 0 rgba(22,27,38,.12); max-width: 520px">
+<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px">
+<button type="button" class="tab" data-k="mortgage" aria-pressed="true">Mortgage</button><button type="button" class="tab" data-k="card" aria-pressed="false">Credit card</button><button type="button" class="tab" data-k="subs" aria-pressed="false">Subscriptions</button>
+</div>
+<div style="font-family: 'DM Mono', monospace; font-size: 22px; line-height: 1.2">
+<div id="sum-lines"></div>
+</div>
+<p style="font-family: Caveat, cursive; font-size: 32px; color: #D9443C; margin: 18px 0 0; transform: rotate(-3deg)"><span id="sum-note"></span></p>
+<p style="margin: 14px 0 0; font-size: 14px; color: #5A6170">From <span id="sum-src"></span>. Illustrative, not financial advice.</p>
+</div>
+<img src="tony-wave.png" alt="Tony, the green bar-chart presenter, waving" style="position: absolute; width: 130px; right: 18px; top: -12px; transform: rotate(4deg)">
+</div>
+</section>
+
+<section id="calculators" style="background: #161B26; color: #FFFDF7; padding: 88px 32px 104px 96px">
+<div style="max-width: 1240px; margin: 0 auto">
+<div style="display: flex; flex-wrap: wrap; gap: 12px 40px; align-items: flex-end; justify-content: space-between; margin-bottom: 48px">
+<h2 style="margin: 0; font-size: clamp(40px, 5vw, 64px); line-height: 1; letter-spacing: -.03em; font-weight: 800">The workbook</h2>
+<p style="margin: 0; font-size: 18px; color: #C9CED8; max-width: 30em">Five free tools, one for each lesson. They run in your browser: no sign-up, and nothing you type leaves your device.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 28px">
+
+<a class="tool torn" href="credit-card/" style="flex: 0 1 330px; display: block; text-decoration: none; color: #161B26; background: #FFFDF7; padding: 24px 24px 30px; transition: transform .2s ease; transform: rotate(-1.2deg)">
+<span style="font-family: 'DM Mono', monospace; font-size: 13px; color: #5A6170; display: flex; justify-content: space-between"><span>No. 01</span><span>Lesson 1</span></span>
+<span style="font-family: 'DM Mono', monospace; font-size: 34px; font-weight: 500; color: #D9443C; display: block; margin: 22px 0 4px; letter-spacing: -.02em">15y 5m</span>
+<span style="font-family: Caveat, cursive; font-size: 22px; color: #5A6170; display: block">to clear £3,000 on the minimum</span>
+<span style="display: block; border-top: 2px dashed #CFC8B6; margin: 18px 0 16px"></span>
+<span style="font-weight: 800; font-size: 21px; line-height: 1.15; display: block">Credit card minimum payment</span>
+<span style="font-size: 15px; line-height: 1.45; color: #3A4150; display: block; margin-top: 8px">See how long paying only the minimum takes, and what fixing your payment saves.</span>
+<span style="font-weight: 800; font-size: 15px; display: block; margin-top: 18px; color: #0B7A4B">Open the calculator →</span>
+</a>
+
+<a class="tool torn" href="subscription-audit/" style="flex: 0 1 330px; display: block; text-decoration: none; color: #161B26; background: #FFFDF7; padding: 24px 24px 30px; transition: transform .2s ease; transform: rotate(0.8deg)">
+<span style="font-family: 'DM Mono', monospace; font-size: 13px; color: #5A6170; display: flex; justify-content: space-between"><span>No. 02</span><span>Lesson 2</span></span>
+<span style="font-family: 'DM Mono', monospace; font-size: 34px; font-weight: 500; color: #D9443C; display: block; margin: 22px 0 4px; letter-spacing: -.02em">£1,680</span>
+<span style="font-family: Caveat, cursive; font-size: 22px; color: #5A6170; display: block">one forgotten sub over 10 years</span>
+<span style="display: block; border-top: 2px dashed #CFC8B6; margin: 18px 0 16px"></span>
+<span style="font-weight: 800; font-size: 21px; line-height: 1.15; display: block">Subscription audit</span>
+<span style="font-size: 15px; line-height: 1.45; color: #3A4150; display: block; margin-top: 8px">List every subscription and see what they really cost you each year.</span>
+<span style="font-weight: 800; font-size: 15px; display: block; margin-top: 18px; color: #0B7A4B">Open the calculator →</span>
+</a>
+
+<a class="tool torn" href="car-loan/" style="flex: 0 1 330px; display: block; text-decoration: none; color: #161B26; background: #FFFDF7; padding: 24px 24px 30px; transition: transform .2s ease; transform: rotate(-0.6deg)">
+<span style="font-family: 'DM Mono', monospace; font-size: 13px; color: #5A6170; display: flex; justify-content: space-between"><span>No. 03</span><span>Lesson 3</span></span>
+<span style="font-family: 'DM Mono', monospace; font-size: 34px; font-weight: 500; color: #D9443C; display: block; margin: 22px 0 4px; letter-spacing: -.02em">$4,700</span>
+<span style="font-family: Caveat, cursive; font-size: 22px; color: #5A6170; display: block">underwater on day one</span>
+<span style="display: block; border-top: 2px dashed #CFC8B6; margin: 18px 0 16px"></span>
+<span style="font-weight: 800; font-size: 21px; line-height: 1.15; display: block">Car loan true cost</span>
+<span style="font-size: 15px; line-height: 1.45; color: #3A4150; display: block; margin-top: 8px">The real total, the interest, and how long you owe more than the car is worth.</span>
+<span style="font-weight: 800; font-size: 15px; display: block; margin-top: 18px; color: #0B7A4B">Open the calculator →</span>
+</a>
+
+<a class="tool torn" href="pay-later/" style="flex: 0 1 330px; display: block; text-decoration: none; color: #161B26; background: #FFFDF7; padding: 24px 24px 30px; transition: transform .2s ease; transform: rotate(1.1deg)">
+<span style="font-family: 'DM Mono', monospace; font-size: 13px; color: #5A6170; display: flex; justify-content: space-between"><span>No. 04</span><span>Lesson 4</span></span>
+<span style="font-family: 'DM Mono', monospace; font-size: 34px; font-weight: 500; color: #0B7A4B; display: block; margin: 22px 0 4px; letter-spacing: -.02em">Pay in 4</span>
+<span style="font-family: Caveat, cursive; font-size: 22px; color: #5A6170; display: block">× every app you use</span>
+<span style="display: block; border-top: 2px dashed #CFC8B6; margin: 18px 0 16px"></span>
+<span style="font-weight: 800; font-size: 21px; line-height: 1.15; display: block">Buy now, pay later stack</span>
+<span style="font-size: 15px; line-height: 1.45; color: #3A4150; display: block; margin-top: 8px">Add up every pay-in-4 plan across every app and see what leaves your account, and when.</span>
+<span style="font-weight: 800; font-size: 15px; display: block; margin-top: 18px; color: #0B7A4B">Open the calculator →</span>
+</a>
+
+<a class="tool torn" href="mortgage/" style="flex: 0 1 330px; display: block; text-decoration: none; color: #161B26; background: #FFFDF7; padding: 24px 24px 30px; transition: transform .2s ease; transform: rotate(-0.9deg)">
+<span style="font-family: 'DM Mono', monospace; font-size: 13px; color: #5A6170; display: flex; justify-content: space-between"><span>No. 05</span><span>Lesson 5</span></span>
+<span style="font-family: 'DM Mono', monospace; font-size: 34px; font-weight: 500; color: #D9443C; display: block; margin: 22px 0 4px; letter-spacing: -.02em">+$197,001</span>
+<span style="font-family: Caveat, cursive; font-size: 22px; color: #5A6170; display: block">for 10 more years</span>
+<span style="display: block; border-top: 2px dashed #CFC8B6; margin: 18px 0 16px"></span>
+<span style="font-weight: 800; font-size: 21px; line-height: 1.15; display: block">Mortgage term</span>
+<span style="font-size: 15px; line-height: 1.45; color: #3A4150; display: block; margin-top: 8px">Compare 25, 30, 35 and 40-year terms: total interest, and what overpaying saves.</span>
+<span style="font-weight: 800; font-size: 15px; display: block; margin-top: 18px; color: #0B7A4B">Open the calculator →</span>
+</a>
+
+</div>
+</div>
+</section>
+
+<section id="lessons" style="max-width: 1240px; margin: 0 auto; padding: 96px 32px 40px 96px; display: flex; flex-wrap: wrap; gap: 48px 72px">
+<div style="flex: 1 1 300px; min-width: 0">
+<h2 style="margin: 0; font-size: clamp(40px, 5vw, 64px); line-height: 1; letter-spacing: -.03em; font-weight: 800">Contents</h2>
+<p style="font-size: 19px; line-height: 1.5; color: #3A4150; margin: 20px 0 0">A new lesson every 6 days, each one 10 minutes on a single money trap, with the maths shown and the sources linked.</p>
+<p style="font-family: Caveat, cursive; font-size: 28px; color: #2F5BB7; margin: 26px 0 0; transform: rotate(-2deg)">Tony is not a financial adviser.<br>He is a bar chart.</p>
+</div>
+<ol style="flex: 2 1 560px; min-width: 0; list-style: none; margin: 0; padding: 0">
+
+<li style="display: flex; align-items: baseline; gap: 14px; padding: 18px 0; border-bottom: 1.5px solid rgba(58,98,170,.28)">
+<span style="font-family: 'DM Mono', monospace; font-size: 15px; color: #5A6170; width: 28px; flex: none">1</span>
+<span style="font-weight: 700; font-size: 21px; line-height: 1.25; flex: 1 1 auto; min-width: 0">The credit card payment designed to keep you in debt for 15 years</span>
+
+<a href="https://youtu.be/6mp2Pi7Rm5U" style="flex: none; font-weight: 800; font-size: 15px; text-decoration: none; border: 2px solid #161B26; border-radius: 999px; padding: 10px 16px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Watch</a>
+
+
+</li>
+
+<li style="display: flex; align-items: baseline; gap: 14px; padding: 18px 0; border-bottom: 1.5px solid rgba(58,98,170,.28)">
+<span style="font-family: 'DM Mono', monospace; font-size: 15px; color: #5A6170; width: 28px; flex: none">2</span>
+<span style="font-weight: 700; font-size: 21px; line-height: 1.25; flex: 1 1 auto; min-width: 0">Why your subscriptions are costing more than you think</span>
+
+<a href="https://youtu.be/FlsEgCuTbxc" style="flex: none; font-weight: 800; font-size: 15px; text-decoration: none; border: 2px solid #161B26; border-radius: 999px; padding: 10px 16px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Watch</a>
+
+
+</li>
+
+<li style="display: flex; align-items: baseline; gap: 14px; padding: 18px 0; border-bottom: 1.5px solid rgba(58,98,170,.28)">
+<span style="font-family: 'DM Mono', monospace; font-size: 15px; color: #5A6170; width: 28px; flex: none">3</span>
+<span style="font-weight: 700; font-size: 21px; line-height: 1.25; flex: 1 1 auto; min-width: 0">Why millions of people owe more than their car is worth</span>
+
+
+<span style="flex: none; font-family: Caveat, cursive; font-size: 24px; color: #D9443C; transform: rotate(-4deg); border: 2px solid #D9443C; border-radius: 6px; padding: 0 10px">8 Dec</span>
+
+</li>
+
+<li style="display: flex; align-items: baseline; gap: 14px; padding: 18px 0; border-bottom: 1.5px solid rgba(58,98,170,.28)">
+<span style="font-family: 'DM Mono', monospace; font-size: 15px; color: #5A6170; width: 28px; flex: none">4</span>
+<span style="font-weight: 700; font-size: 21px; line-height: 1.25; flex: 1 1 auto; min-width: 0">7 buy now, pay later myths, tested with real numbers</span>
+
+
+<span style="flex: none; font-family: Caveat, cursive; font-size: 24px; color: #D9443C; transform: rotate(-4deg); border: 2px solid #D9443C; border-radius: 6px; padding: 0 10px">14 Dec</span>
+
+</li>
+
+<li style="display: flex; align-items: baseline; gap: 14px; padding: 18px 0; border-bottom: 1.5px solid rgba(58,98,170,.28)">
+<span style="font-family: 'DM Mono', monospace; font-size: 15px; color: #5A6170; width: 28px; flex: none">5</span>
+<span style="font-weight: 700; font-size: 21px; line-height: 1.25; flex: 1 1 auto; min-width: 0">25 vs 35-year mortgage: one costs $197,000 more</span>
+
+
+<span style="flex: none; font-family: Caveat, cursive; font-size: 24px; color: #D9443C; transform: rotate(-4deg); border: 2px solid #D9443C; border-radius: 6px; padding: 0 10px">20 Dec</span>
+
+</li>
+
+</ol>
+</section>
+
+<section style="max-width: 1240px; margin: 0 auto; padding: 72px 32px 40px 96px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px">
+<div style="background: #FFF4B8; padding: 26px 26px 30px; transform: rotate(-1.5deg); box-shadow: 0 10px 18px -12px rgba(22,27,38,.4)"><p style="font-family: Caveat, cursive; font-size: 30px; margin: 0; line-height: 1.1">Rule 1</p><p style="margin: 10px 0 0; font-size: 18px; line-height: 1.45">Every number is worked out in code before it goes in a video. No guessing, no rounding up for drama.</p></div>
+<div style="background: #D7F6E4; padding: 26px 26px 30px; transform: rotate(1deg); box-shadow: 0 10px 18px -12px rgba(22,27,38,.4)"><p style="font-family: Caveat, cursive; font-size: 30px; margin: 0; line-height: 1.1">Rule 2</p><p style="margin: 10px 0 0; font-size: 18px; line-height: 1.45">Every figure has a source in the description, so you can check the working yourself.</p></div>
+<div style="background: #FFE0D9; padding: 26px 26px 30px; transform: rotate(-.5deg); box-shadow: 0 10px 18px -12px rgba(22,27,38,.4)"><p style="font-family: Caveat, cursive; font-size: 30px; margin: 0; line-height: 1.1">Rule 3</p><p style="margin: 10px 0 0; font-size: 18px; line-height: 1.45">We explain how money traps work. We never tell you what to buy, sell or sign.</p></div>
+</div>
+</section>
+
+<section id="help" style="max-width: 1240px; margin: 0 auto; padding: 88px 32px 96px 96px">
+<div style="border: 2px solid #161B26; border-radius: 10px; background: #FFFDF7; padding: clamp(28px, 4vw, 52px)">
+<h2 style="margin: 0; font-size: clamp(34px, 4vw, 52px); line-height: 1.02; letter-spacing: -.03em; font-weight: 800">When it’s gone past <span class="hl-mint">maths</span></h2>
+<p style="margin: 16px 0 34px; font-size: 19px; line-height: 1.5; color: #3A4150; max-width: 40em">If money is keeping you up at night, talk to a person. These services are free, confidential and independent.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px 36px">
+
+<div>
+<p style="font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: .08em; color: #5A6170; margin: 0 0 10px; text-transform: uppercase">United Kingdom</p>
+
+<a href="https://www.stepchange.org" style="display: block; font-weight: 700; font-size: 18px; padding: 6px 0; min-height: 32px">StepChange <span style="font-weight: 400; color: #5A6170; font-size: 15px">stepchange.org</span></a>
+
+<a href="https://www.nationaldebtline.org" style="display: block; font-weight: 700; font-size: 18px; padding: 6px 0; min-height: 32px">National Debtline <span style="font-weight: 400; color: #5A6170; font-size: 15px">nationaldebtline.org</span></a>
+
+<a href="https://www.moneyhelper.org.uk" style="display: block; font-weight: 700; font-size: 18px; padding: 6px 0; min-height: 32px">MoneyHelper <span style="font-weight: 400; color: #5A6170; font-size: 15px">moneyhelper.org.uk</span></a>
+
+<a href="https://www.citizensadvice.org.uk" style="display: block; font-weight: 700; font-size: 18px; padding: 6px 0; min-height: 32px">Citizens Advice <span style="font-weight: 400; color: #5A6170; font-size: 15px">citizensadvice.org.uk</span></a>
+
+</div>
+
+<div>
+<p style="font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: .08em; color: #5A6170; margin: 0 0 10px; text-transform: uppercase">United States</p>
+
+<a href="https://www.nfcc.org" style="display: block; font-weight: 700; font-size: 18px; padding: 6px 0; min-height: 32px">NFCC <span style="font-weight: 400; color: #5A6170; font-size: 15px">nfcc.org</span></a>
+
+<a href="https://www.consumerfinance.gov" style="display: block; font-weight: 700; font-size: 18px; padding: 6px 0; min-height: 32px">CFPB <span style="font-weight: 400; color: #5A6170; font-size: 15px">consumerfinance.gov</span></a>
+
+</div>
+
+<div>
+<p style="font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: .08em; color: #5A6170; margin: 0 0 10px; text-transform: uppercase">Canada</p>
+
+<a href="https://www.creditcounsellingcanada.ca" style="display: block; font-weight: 700; font-size: 18px; padding: 6px 0; min-height: 32px">Credit Counselling Canada <span style="font-weight: 400; color: #5A6170; font-size: 15px">creditcounsellingcanada.ca</span></a>
+
+</div>
+
+<div>
+<p style="font-family: 'DM Mono', monospace; font-size: 13px; letter-spacing: .08em; color: #5A6170; margin: 0 0 10px; text-transform: uppercase">Australia</p>
+
+<a href="https://www.ndh.org.au" style="display: block; font-weight: 700; font-size: 18px; padding: 6px 0; min-height: 32px">National Debt Helpline <span style="font-weight: 400; color: #5A6170; font-size: 15px">ndh.org.au</span></a>
+
+</div>
+
+</div>
+</div>
+</section>
+
+<footer style="background: #19B36B; color: #0A2417; padding: 44px 32px 48px 96px">
+<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 16px 40px; justify-content: space-between; align-items: center">
+<p style="margin: 0; font-weight: 800; font-size: 22px">Tony’s Money Maths</p>
+<p style="margin: 0; font-size: 15px; max-width: 40em; line-height: 1.5">Education only, not financial advice. Figures are illustrative; check your own numbers with your lender or a regulated adviser.</p>
+<a href="https://www.youtube.com/@TonysMoneyMaths" style="color: #0A2417; font-weight: 800">@TonysMoneyMaths</a>
+</div>
+</footer>
+</div>
+<script>
+(function(){var S={mortgage:{src:"Lesson 5: 25 vs 35-year mortgage, $350,000 at 7%",note:"Cheaper each month. Not cheaper.",l:[["35-year saves you","$238/mo",0],["but extra interest","+$197,001",1]]},
+card:{src:"Lesson 1: the minimum payment trap (UK figures)",note:"Same card. Almost 11 years sooner.",l:[["£3,000, paying the minimum","15y 5m",0],["freeze the payment","4y 7m",1]]},
+subs:{src:"Lesson 2: the subscriptions you forget (UK figures)",note:"The one you forgot about.",l:[["one subscription","£14/mo",0],["× 12 months × 10 years","",1],["you paid","£1,680",3]]}};
+var base="display:flex;justify-content:space-between;gap:16px;padding:12px 0;",st={0:"border-bottom:1.5px dashed #CFC8B6",1:"border-bottom:3px solid #161B26;color:#D9443C",3:"font-size:30px;color:#D9443C"};
+function show(k){var c=S[k],box=document.getElementById("sum-lines");box.textContent="";c.l.forEach(function(r){var d=document.createElement("div");d.style.cssText=base+st[r[2]];var a=document.createElement("span");a.textContent=r[0];var b=document.createElement("span");b.textContent=r[1];d.appendChild(a);d.appendChild(b);box.appendChild(d);});
+document.getElementById("sum-note").textContent=c.note;document.getElementById("sum-src").textContent=c.src;
+document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-pressed",t.dataset.k===k?"true":"false");});}
+document.querySelectorAll(".tab").forEach(function(t){t.addEventListener("click",function(){show(t.dataset.k);});});show("mortgage");})();
+</script>
+</body>
+</html>
